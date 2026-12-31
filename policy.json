@@ -1,0 +1,27 @@
+{
+  "default": "allow",
+  "approve_tools": ["write_file"],
+  "burst_calls": 40,
+  "burst_seconds": 60,
+  "burst_action": "approve",
+  "rules": [
+    { "tool": "*", "when": [{ "path": "$args", "op": "contains", "value": ".env" }], "then": "deny", "reason": "Secret files are off limits" },
+    { "tool": "*", "when": [{ "path": "$args", "op": "contains", "value": ".ssh" }], "then": "deny", "reason": "Secret files are off limits" },
+    { "tool": "*", "when": [{ "path": "$args", "op": "contains", "value": "id_rsa" }], "then": "deny", "reason": "Secret files are off limits" },
+    { "tool": "*", "when": [{ "path": "$args", "op": "contains", "value": "id_ed25519" }], "then": "deny", "reason": "Secret files are off limits" },
+    { "tool": "*", "when": [{ "path": "$args", "op": "contains", "value": ".aws" }], "then": "deny", "reason": "Secret files are off limits" },
+    { "tool": "*", "when": [{ "path": "$args", "op": "contains", "value": "/etc/shadow" }], "then": "deny", "reason": "Secret files are off limits" },
+    { "tool": "run_command", "when": [{ "path": "command", "op": "contains", "value": "rm -rf" }], "then": "deny", "reason": "Recursive deletes are blocked" },
+    { "tool": "run_command", "when": [{ "path": "command", "op": "contains", "value": "sudo " }], "then": "deny", "reason": "Admin commands are blocked" },
+    { "tool": "run_command", "when": [{ "path": "command", "op": "contains", "value": "mkfs" }], "then": "deny", "reason": "Disk formatting is blocked" },
+    { "tool": "run_command", "when": [{ "path": "command", "op": "contains", "value": "dd if=" }], "then": "deny", "reason": "Raw disk writes are blocked" },
+    { "tool": "run_command", "when": [{ "path": "command", "op": "contains", "value": "git push --force" }], "then": "deny", "reason": "Force pushes are blocked" },
+    { "tool": "run_command", "when": [{ "path": "command", "op": "contains", "value": "git push -f" }], "then": "deny", "reason": "Force pushes are blocked" },
+    { "tool": "run_command", "when": [{ "path": "command", "op": "contains", "value": "chmod 777" }], "then": "deny", "reason": "Opening permissions to everyone is blocked" },
+    { "tool": "run_command", "when": [{ "path": "command", "op": "contains", "value": "curl " }], "then": "deny", "reason": "Use fetch_url to read the web; curl is blocked" },
+    { "tool": "run_command", "when": [{ "path": "command", "op": "contains", "value": "wget " }], "then": "deny", "reason": "Use fetch_url to read the web; wget is blocked" },
+    { "tool": "run_command", "when": [{ "path": "command", "op": "contains", "value": "| sh" }], "then": "deny", "reason": "Running downloaded scripts is blocked" },
+    { "tool": "run_command", "when": [{ "path": "command", "op": "contains", "value": "| bash" }], "then": "deny", "reason": "Running downloaded scripts is blocked" },
+    { "tool": "run_command", "when": [{ "path": "risk", "op": "eq", "value": "change" }], "then": "approve", "reason": "This command can change things, so a person decides" }
+  ]
+}
